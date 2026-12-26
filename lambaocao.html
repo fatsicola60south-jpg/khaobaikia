@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Đối Soát Ly Cuối Ngày</title>
+  <style>
+    :root {
+      --primary: #e06d1b;
+      --primary-dark: #c2570e;
+      --bg: #f6f4f1;
+      --card: #ffffff;
+      --text: #242424;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --ok-bg: #ecfdf5;
+      --ok-text: #065f46;
+      --ok-border: #a7f3d0;
+      --warn-bg: #fef2f2;
+      --warn-text: #991b1b;
+      --warn-border: #fecaca;
+      --info-bg: #eff6ff;
+      --info-text: #1e40af;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 90px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), #f59e0b);
+      color: white;
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .date-badge {
+      background: rgba(255,255,255,0.22);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-sm {
+      border: none;
+      background: rgba(255,255,255,0.92);
+      color: var(--primary-dark);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-sm:active { transform: scale(0.97); }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+
+    .card-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .card-title h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+    .pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #fff7ed;
+      color: var(--primary-dark);
+      border: 1px solid #fed7aa;
+    }
+
+    .size-box {
+      background: #fafafa;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .size-box:last-child { margin-bottom: 0; }
+    .size-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .size-result {
+      color: var(--primary-dark);
+      font-size: 15px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    input[type="number"] {
+      width: 100%;
+      padding: 9px 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      text-align: center;
+      background: #fff;
+      -moz-appearance: textfield;
+    }
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(224,109,27,0.18);
+    }
+    .btn-plus {
+      background: #fff7ed;
+      color: var(--primary-dark);
+      border: 1px solid #fdba74;
+      border-radius: 8px;
+      padding: 9px 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+    .status-ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid var(--ok-border);
+    }
+    .status-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+    .status-info {
+      background: var(--info-bg);
+      color: var(--info-text);
+      border: 1px solid #bfdbfe;
+    }
+
+    .big-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .stat-item {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .stat-item .lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .stat-item .val { font-size: 20px; font-weight: 800; margin-top: 2px; color: var(--text); }
+    .stat-item.highlight { background: #fff7ed; border-color: #fed7aa; }
+    .stat-item.highlight .val { color: var(--primary-dark); }
+
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      border-top: 1px solid var(--border);
+      padding: 10px 12px;
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      z-index: 20;
+    }
+    .btn-main {
+      flex: 1;
+      max-width: 290px;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-copy {
+      background: var(--primary);
+      color: white;
+    }
+    .btn-nextday {
+      background: #1f2937;
+      color: white;
+    }
+
+    .toast {
+      position: fixed;
+      top: 75px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: white;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <h1>🧋 Đếm & Đối Soát Ly</h1>
+    <span class="date-badge" id="todayDate">--/--</span>
+  </div>
+  <div class="toolbar">
+    <button class="btn-sm" onclick="loadSample()">📋 Nạp mẫu 26/12</button>
+    <button class="btn-sm" onclick="resetInputs()">🔄 Xóa số nhập</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- 1. KIỂM KHO SỔ -->
+  <section class="card">
+    <div class="card-title">
+      <h2>1. Kiểm kho ly thực tế (Sổ)</h2>
+      <span class="pill">Xuất kho: <span id="stockTotalBadge">0</span> ly</span>
+    </div>
+
+    <!-- Ly Lớn -->
+    <div class="size-box">
+      <div class="size-header">
+        <span>🔵 Ly Lớn (L - 1000cc)</span>
+        <span class="size-result">Đã dùng: <span id="lUsed">0</span></span>
+      </div>
+      <div class="grid-3">
+        <div class="field">
+          <label>Tồn đầu</label>
+          <input type="number" id="lStart" inputmode="numeric" placeholder="0" oninput="calc()" />
+        </div>
+        <div class="field">
+          <label>Khui thêm</label>
+          <div class="input-wrap">
+            <input type="number" id="lAdd" inputmode="numeric" placeholder="0" oninput="calc()" />
+            <button class="btn-plus" type="button" onclick="addPack('lAdd', 500)">+500</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Tồn cuối</label>
+          <input type="number" id="lEnd" inputmode="numeric" placeholder="0" oninput="calc()" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Ly Nhỏ / Vừa -->
+    <div class="size-box">
+      <div class="size-header">
+        <span>🟠 Ly Nhỏ/Vừa (N - 700cc)</span>
+        <span class="size-result">Đã dùng: <span id="nUsed">0</span></span>
+      </div>
+      <div class="grid-3">
+        <div class="field">
+          <label>Tồn đầu</label>
+          <input type="number" id="nStart" inputmode="numeric" placeholder="0" oninput="calc()" />
+        </div>
+        <div class="field">
+          <label>Khui thêm</label>
+          <div class="input-wrap">
+            <input type="number" id="nAdd" inputmode="numeric" placeholder="0" oninput="calc()" />
+            <button class="btn-plus" type="button" onclick="addPack('nAdd', 500)">+500</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Tồn cuối</label>
+          <input type="number" id="nEnd" inputmode="numeric" placeholder="0" oninput="calc()" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. ĐỐI CHIẾU POS -->
+  <section class="card">
+    <div class="card-title">
+      <h2>2. Số liệu trên App / POS</h2>
+      <span class="pill">POS: <span id="posTotalBadge">0</span> ly</span>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Lớn 1000cc (POS)</label>
+        <input type="number" id="posL" inputmode="numeric" placeholder="0" oninput="calc()" />
+      </div>
+      <div class="field">
+        <label>Vừa 700cc (POS)</label>
+        <input type="number" id="posN" inputmode="numeric" placeholder="0" oninput="calc()" />
+      </div>
+    </div>
+    <div id="posCompareBox" class="summary-row status-ok">
+      <span>Đối chiếu Kho vs POS</span>
+      <strong>--</strong>
+    </div>
+  </section>
+
+  <!-- 3. MÁY DẬP NẮP & NGOẠI LỆ -->
+  <section class="card">
+    <div class="card-title">
+      <h2>3. Máy dập nắp & Ngoại lệ</h2>
+      <span class="pill">Qua quầy: <span id="counterTotalBadge">0</span> ly</span>
+    </div>
+    <div class="grid-2" style="margin-bottom: 10px;">
+      <div class="field">
+        <label>Số đếm máy dập (Counter)</label>
+        <input type="number" id="sealerCount" inputmode="numeric" placeholder="0" oninput="calc()" />
+      </div>
+      <div class="field">
+        <label>Ly không dán màng (K)</label>
+        <input type="number" id="unsealedCount" inputmode="numeric" placeholder="0" oninput="calc()" />
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="field">
+        <label>Ly hư</label>
+        <input type="number" id="damagedCount" inputmode="numeric" placeholder="0" oninput="calc()" />
+      </div>
+      <div class="field">
+        <label>Mua 5 tặng 1</label>
+        <input type="number" id="promoCount" inputmode="numeric" placeholder="0" oninput="calc()" />
+      </div>
+      <div class="field">
+        <label>Đổi điểm</label>
+        <input type="number" id="redeemCount" inputmode="numeric" placeholder="0" oninput="calc()" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. KẾT QUẢ TỔNG HỢP -->
+  <section class="card">
+    <div class="card-title">
+      <h2>4. Tổng kết đối soát</h2>
+    </div>
+
+    <div class="big-stats">
+      <div class="stat-item">
+        <div class="lbl">Xuất kho</div>
+        <div class="val" id="sumStock">0</div>
+      </div>
+      <div class="stat-item">
+        <div class="lbl">Dập + K</div>
+        <div class="val" id="sumCounter">0</div>
+      </div>
+      <div class="stat-item highlight">
+        <div class="lbl">Ly thực tế</div>
+        <div class="val" id="sumActual">0</div>
+      </div>
+    </div>
+
+    <div id="sealerCompareBox" class="summary-row status-ok">
+      <span>Kho vs Máy dập (+K)</span>
+      <strong>--</strong>
+    </div>
+
+    <div id="redeemMoneyBox" class="summary-row status-info" style="display:none;">
+      <span>Tiền trừ đổi điểm (×16k)</span>
+      <strong id="redeemMoneyVal">0đ</strong>
+    </div>
+  </section>
+
+</div>
+
+<div class="bottom-bar">
+  <button class="btn-main btn-copy" onclick="copyReport()">📤 Copy báo cáo</button>
+  <button class="btn-main btn-nextday" onclick="rolloverNextDay()">➡️ Chốt sang mai</button>
+</div>
+
+<div id="toast" class="toast">Đã lưu!</div>
+
+<script>
+  const FIELDS = [
+    'lStart', 'lAdd', 'lEnd',
+    'nStart', 'nAdd', 'nEnd',
+    'posL', 'posN',
+    'sealerCount', 'unsealedCount',
+    'damagedCount', 'promoCount', 'redeemCount'
+  ];
+
+  function val(id) {
+    return parseInt(document.getElementById(id).value, 10) || 0;
+  }
+
+  function setVal(id, v) {
+    document.getElementById(id).value = v === 0 || v === '' ? '' : v;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  function addPack(id, amount) {
+    setVal(id, val(id) + amount);
+    calc();
+  }
+
+  function saveState() {
+    const data = {};
+    FIELDS.forEach(id => data[id] = document.getElementById(id).value);
+    localStorage.setItem('cup_counter_v1', JSON.stringify(data));
+  }
+
+  function loadState() {
+    const raw = localStorage.getItem('cup_counter_v1');
+    if (!raw) return;
+    try {
+      const data = JSON.parse(raw);
+      FIELDS.forEach(id => {
+        if (data[id] !== undefined) document.getElementById(id).value = data[id];
+      });
+    } catch (e) {}
+  }
+
+  function formatDiff(diff, unit = 'ly') {
+    if (diff === 0) return 'Khớp 100% ✅';
+    return diff > 0 ? `Dư/Lệch +${diff} ${unit} ⚠️` : `Thiếu/Lệch ${diff} ${unit} ⚠️`;
+  }
+
+  function calc() {
+    // 1. Kho
+    const lUsed = (val('lStart') + val('lAdd')) - val('lEnd');
+    const nUsed = (val('nStart') + val('nAdd')) - val('nEnd');
+    const stockTotal = lUsed + nUsed;
+
+    document.getElementById('lUsed').textContent = lUsed;
+    document.getElementById('nUsed').textContent = nUsed;
+    document.getElementById('stockTotalBadge').textContent = stockTotal;
+
+    // 2. POS
+    const posL = val('posL');
+    const posN = val('posN');
+    const posTotal = posL + posN;
+    document.getElementById('posTotalBadge').textContent = posTotal;
+
+    const diffL = lUsed - posL;
+    const diffN = nUsed - posN;
+    const diffPosTotal = stockTotal - posTotal;
+
+    const posBox = document.getElementById('posCompareBox');
+    if (diffL === 0 && diffN === 0) {
+      posBox.className = 'summary-row status-ok';
+      posBox.innerHTML = `<span>Kho vs POS</span><strong>Khớp 100% (${stockTotal} ly) ✅</strong>`;
+    } else {
+      posBox.className = 'summary-row status-warn';
+      posBox.innerHTML = `
+        <span>Kho vs POS (Lệch L: ${diffL >= 0 ? '+'+diffL : diffL}, N: ${diffN >= 0 ? '+'+diffN : diffN})</span>
+        <strong>${diffPosTotal >= 0 ? '+'+diffPosTotal : diffPosTotal} ly ⚠️</strong>
+      `;
+    }
+
+    // 3. Máy dập & Ngoại lệ
+    const sealerTotal = val('sealerCount') + val('unsealedCount');
+    const damaged = val('damagedCount');
+    const promo = val('promoCount');
+    const redeem = val('redeemCount');
+    const actualCups = sealerTotal - damaged - promo - redeem;
+
+    document.getElementById('counterTotalBadge').textContent = sealerTotal;
+    document.getElementById('sumStock').textContent = stockTotal;
+    document.getElementById('sumCounter').textContent = sealerTotal;
+    document.getElementById('sumActual').textContent = actualCups;
+
+    const diffSealer = stockTotal - sealerTotal;
+    const sealerBox = document.getElementById('sealerCompareBox');
+    sealerBox.className = diffSealer === 0 ? 'summary-row status-ok' : 'summary-row status-warn';
+    sealerBox.innerHTML = `
+      <span>Kho (${stockTotal}) vs Dập+K (${sealerTotal})</span>
+      <strong>${formatDiff(diffSealer)}</strong>
+    `;
+
+    // Quy đổi tiền đổi điểm tham khảo (16k/ly)
+    const redeemBox = document.getElementById('redeemMoneyBox');
+    if (redeem > 0) {
+      redeemBox.style.display = 'flex';
+      document.getElementById('redeemMoneyVal').textContent = (redeem * 16000).toLocaleString('vi-VN') + 'đ';
+    } else {
+      redeemBox.style.display = 'none';
+    }
+
+    saveState();
+  }
+
+  function loadSample() {
+    setVal('lStart', 387); setVal('lAdd', 0);   setVal('lEnd', 134);
+    setVal('nStart', 301); setVal('nAdd', 500); setVal('nEnd', 432);
+    setVal('posL', 253);   setVal('posN', 369);
+    setVal('sealerCount', 620); setVal('unsealedCount', 2);
+    setVal('damagedCount', 0);  setVal('promoCount', 0); setVal('redeemCount', 3);
+    calc();
+    showToast('Đã nạp số mẫu ngày 26/12!');
+  }
+
+  function resetInputs() {
+    if (!confirm('Xóa toàn bộ số đang nhập?')) return;
+    FIELDS.forEach(id => setVal(id, ''));
+    calc();
+    showToast('Đã xóa trắng!');
+  }
+
+  function rolloverNextDay() {
+    const endL = val('lEnd');
+    const endN = val('nEnd');
+    if (!confirm(`Chuyển tồn cuối (L: ${endL}, N: ${endN}) thành tồn đầu ngày mới và xóa số ca cũ?`)) return;
+    FIELDS.forEach(id => setVal(id, ''));
+    setVal('lStart', endL);
+    setVal('nStart', endN);
+    calc();
+    showToast('Đã chốt tồn đầu cho ngày mới!');
+  }
+
+  function copyReport() {
+    const lUsed = document.getElementById('lUsed').textContent;
+    const nUsed = document.getElementById('nUsed').textContent;
+    const stockTotal = document.getElementById('sumStock').textContent;
+    const sealer = val('sealerCount');
+    const k = val('unsealedCount');
+    const damaged = val('damagedCount');
+    const promo = val('promoCount');
+    const redeem = val('redeemCount');
+    const actual = document.getElementById('sumActual').textContent;
+    const dateStr = document.getElementById('todayDate').textContent;
+
+    const text = [
+      `📊 BÁO CÁO LY NGÀY ${dateStr}`,
+      `- Ly Lớn (L): ${val('lStart')}${val('lAdd') ? '+'+val('lAdd') : ''} - ${val('lEnd')} = ${lUsed} ly`,
+      `- Ly Nhỏ (N): ${val('nStart')}${val('nAdd') ? '+'+val('nAdd') : ''} - ${val('nEnd')} = ${nUsed} ly`,
+      `- Tổng xuất kho / POS: ${stockTotal} ly (POS: ${val('posL')}L + ${val('posN')}N)`,
+      `- Số lần dán miệng: ${sealer}${k ? ' + ('+k+'K)' : ''} = ${sealer + k}`,
+      `- Hư: ${damaged} | Mua 5 tặng 1: ${promo} | Đổi điểm: ${redeem}`,
+      `=> Số ly thực tế: ${actual} ly`
+    ].join('\n');
+
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('Đã copy báo cáo để gửi Zalo!');
+    }).catch(() => {
+      alert(text);
+    });
+  }
+
+  // Init
+  const now = new Date();
+  document.getElementById('todayDate').textContent =
+    String(now.getDate()).padStart(2, '0') + '/' + String(now.getMonth() + 1).padStart(2, '0');
+  loadState();
+  calc();
+</script>
+</body>
+</html>
